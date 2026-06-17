@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Expense Calculater</title>
+  </head>
+  <body class="bg-gray-50 min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-8 py-10">
+            <div class="text-center mb-10">
+              <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">
+                Expense Calculator
+              </h1>
+              <p class="mt-2 text-gray-600 text-lg">
+                Track your spending and manage your budget
+              </p>
+            </div>
+
+            <form id="expenseForm" class="space-y-8">
+              <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                <label
+                  for="totalSalary"
+                  class="block text-sm font-semibold text-blue-900 uppercase tracking-wider mb-2"
+                  >Total Monthly Salary</label
+                >
+                <div class="relative">
+                  <div
+                    class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
+                  >
+                    <span class="text-gray-500 sm:text-lg">$</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="totalSalary"
+                    name="totalSalary"
+                    class="block w-full pl-10 pr-4 outline-[#e5e5e5] py-3 border-gray-200 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-lg font-medium"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-xl font-bold text-gray-800">Expenses</h2>
+                  <button
+                    type="button"
+                    id="addExpenseBtn"
+                    class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                  >
+                    + Add Expense
+                  </button>
+                </div>
+
+                <div id="expenseList" class="space-y-4">
+                  <div
+                    id="expenseGrid"
+                    class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 relative group"
+                  >
+                    <div>
+                      <label
+                        class="block text-xs font-medium text-gray-500 uppercase mb-1"
+                        >Expense Name</label
+                      >
+                      <input
+                        type="text"
+                        class="inputclass block w-full px-4 outline-[#e5e5e5] py-2 border-gray-200 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="e.g. Rent"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-xs font-medium text-gray-500 uppercase mb-1"
+                        >Amount</label
+                      >
+                      <div class="relative">
+                        <div
+                          class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+                        >
+                          <span class="text-gray-400">$</span>
+                        </div>
+                        <input
+                          id="expenseAmount"
+                          type="number"
+                          class="inputclass block w-full outline-[#e5e5e5] pl-8 pr-4 py-2 border-gray-200 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="0.00"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4">
+                <button
+                  type="submit"
+                  id="submitbtn"
+                  class="w-full outline-none flex justify-center py-4 px-6 border border-transparent rounded-xl shadow-lg text-lg font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  Calculate Savings
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        
+        <div id="summaryContainer" class="space-y-6">
+          <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-8 py-10 flex flex-col items-center justify-center text-center min-h-[300px]">
+              <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </div>
+              <h2 class="text-xl font-semibold text-gray-900">No Data Yet</h2>
+              <p class="text-gray-500 mt-2">Enter your salary and expenses to see your financial summary.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
