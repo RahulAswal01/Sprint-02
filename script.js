@@ -3,8 +3,78 @@ const expenseList = document.getElementById("expenseList");
 const submitBtn = document.getElementById("submitbtn");
 const totalSalary = document.getElementById("totalSalary");
 const summaryContainer = document.getElementById("summaryContainer");
+const currencySelect = document.getElementById("currencySelect");
 
-// Use the first row as a template
+const currencySymbols = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  INR: "₹",
+  JPY: "¥",
+  CAD: "$",
+  AUD: "$",
+};
+
+let exchangeRates = {};
+let currentCurrency = "USD";
+
+async function fetchExchangeRates() {
+  try {
+    // currency
+    const response = await fetch(
+      "https://api.exchangerate-api.com/v4/latest/USD",
+    );
+    const data = await response.json();
+    exchangeRates = data.rates;
+  } catch (error) {
+    exchangeRates = {
+      USD: 1,
+      EUR: 0.92,
+      GBP: 0.79,
+      INR: 83,
+      JPY: 150,
+      CAD: 1.35,
+      AUD: 1.52,
+    };
+  }
+}
+
+function updateCurrencySymbols() {
+  const symbols = document.querySelectorAll(".currency-symbol");
+  symbols.forEach((s) => (s.textContent = currencySymbols[currentCurrency]));
+}
+
+function convertValues(oldCurrency, newCurrency) {
+  if (!exchangeRates[oldCurrency] || !exchangeRates[newCurrency]) return;
+
+  const conversionFactor =
+    exchangeRates[newCurrency] / exchangeRates[oldCurrency];
+
+  if (totalSalary.value) {
+    totalSalary.value = (
+      parseFloat(totalSalary.value) * conversionFactor
+    ).toFixed(2);
+  }
+
+  const expenseAmounts = document.querySelectorAll("#expenseAmount");
+  expenseAmounts.forEach((input) => {
+    if (input.value) {
+      input.value = (parseFloat(input.value) * conversionFactor).toFixed(2);
+    }
+  });
+
+  calculateAndDisplay(true);
+}
+
+currencySelect.addEventListener("change", (e) => {
+  const newCurrency = e.target.value;
+  const oldCurrency = currentCurrency;
+  currentCurrency = newCurrency;
+  updateCurrencySymbols();
+  convertValues(oldCurrency, newCurrency);
+  localStorage.setItem("expenseTrackerCurrency", currentCurrency);
+});
+
 const expenseRowTemplate = document.querySelector(".expense-row");
 
 let expenseChart = null;
@@ -33,7 +103,6 @@ function updateChart(savings, totalExpense) {
     expenseChart.destroy();
   }
 
-  // Treat negative savings as 0 for visualization
   const savingsValue = Math.max(0, savings);
 
   expenseChart = new Chart(ctx, {
@@ -68,11 +137,13 @@ function updateChart(savings, totalExpense) {
             label: (context) => {
               const value = context.raw;
               const total = context.dataset.data.reduce((a, b) => a + b, 0);
-              const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-              return `${context.label}: $${value.toLocaleString()} (${percentage}%)`;
-            }
-          }
-        }
+              const percentage =
+                total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+              const symbol = currencySymbols[currentCurrency];
+              return `${context.label}: ${symbol}${value.toLocaleString()} (${percentage}%)`;
+            },
+          },
+        },
       },
       cutout: "70%",
     },
@@ -99,6 +170,9 @@ function createExpenseRow(name = "", amount = "") {
   const inputs = newNode.querySelectorAll(".inputclass");
   inputs[0].value = name;
   inputs[1].value = amount;
+
+  const symbolSpan = newNode.querySelector(".currency-symbol");
+  if (symbolSpan) symbolSpan.textContent = currencySymbols[currentCurrency];
 }
 
 addExpenseBtn.addEventListener("click", () => {
@@ -112,11 +186,49 @@ addExpenseBtn.addEventListener("click", () => {
     let cloneNode = expenseRowTemplate.cloneNode(true);
     const inputFields = cloneNode.querySelectorAll(".inputclass");
     inputFields.forEach((input) => (input.value = ""));
+
+    const symbolSpan = cloneNode.querySelector(".currency-symbol");
+    if (symbolSpan) symbolSpan.textContent = currencySymbols[currentCurrency];
+
     expenseList.appendChild(cloneNode);
-  } catch (error) {
-    console.error(error);
-  }
+  } catch (error) {}
 });
+
+function generatePDF() {
+  const element = document.getElementById("summaryContainer");
+
+  if (typeof html2pdf === "undefined") {
+    alert(
+      "PDF library is still loading or failed to load. Please try again in a few seconds.",
+    );
+    return;
+  }
+
+  const opt = {
+    margin: [0.5, 0.5],
+    filename: "Expense_Report.pdf",
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      letterRendering: true,
+      logging: false,
+    },
+    jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+  };
+
+  const elementClone = element.cloneNode(true);
+  const btnClone = elementClone.querySelector("#generateReportBtn");
+  if (btnClone) btnClone.remove();
+
+  html2pdf()
+    .set(opt)
+    .from(elementClone)
+    .save()
+    .catch((err) => {
+      alert("There was an error generating your PDF.");
+    });
+}
 
 function calculateAndDisplay(save = true) {
   let totalExpense = 0;
@@ -167,6 +279,8 @@ function calculateAndDisplay(save = true) {
     maximumFractionDigits: 2,
   });
 
+  const symbol = currencySymbols[currentCurrency];
+
   let adviceHTML = "";
   if (salaryValue > 0) {
     const savingsPercent = (totalSaving / salaryValue) * 100;
@@ -197,26 +311,43 @@ function calculateAndDisplay(save = true) {
         <div class="space-y-4">
           <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl border border-blue-100">
             <span class="text-blue-900 font-medium">Total Salary</span>
-            <span class="text-xl font-bold text-blue-900">$${formattedSalary}</span>
+            <span class="text-xl font-bold text-blue-900">${symbol}${formattedSalary}</span>
           </div>
           <div class="flex justify-between items-center p-4 bg-red-50 rounded-xl border border-red-100">
             <span class="text-red-900 font-medium">Total Expenses</span>
-            <span class="text-xl font-bold text-red-900">$${formattedExpenses}</span>
+            <span class="text-xl font-bold text-red-900">${symbol}${formattedExpenses}</span>
           </div>
           <div class="pt-4 border-t border-gray-100">
             <div class="flex justify-between items-center p-4 bg-green-50 rounded-xl border border-green-100">
               <span class="text-green-900 font-medium">Monthly Savings</span>
-              <span class="text-2xl font-extrabold text-green-900">$${formattedSavings}</span>
+              <span class="text-2xl font-extrabold text-green-900">${symbol}${formattedSavings}</span>
             </div>
           </div>
         </div>
         ${adviceHTML}
+        <button
+          id="generateReportBtn"
+          type="button"
+          class="w-full mt-8 border border-red-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Generate Report
+        </button>
       </div>
     </div>
   `;
 
   updateChart(totalSaving, totalExpense);
 }
+
+summaryContainer.addEventListener("click", (e) => {
+  const reportBtn = e.target.closest("#generateReportBtn");
+  if (reportBtn) {
+    generatePDF();
+  }
+});
 
 submitBtn.addEventListener("click", (e) => {
   e.preventDefault();
@@ -239,7 +370,16 @@ expenseList.addEventListener("click", (e) => {
   }
 });
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await fetchExchangeRates();
+
+  const savedCurrency = localStorage.getItem("expenseTrackerCurrency");
+  if (savedCurrency && currencySymbols[savedCurrency]) {
+    currentCurrency = savedCurrency;
+    currencySelect.value = currentCurrency;
+    updateCurrencySymbols();
+  }
+
   const savedData = localStorage.getItem("expenseTrackerData");
   if (savedData) {
     const data = JSON.parse(savedData);

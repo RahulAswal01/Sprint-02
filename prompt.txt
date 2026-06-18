@@ -1,0 +1,15 @@
+1. create the folder index.html and scritp.js and write bolier plate code to it .
+
+2. how to not take the input "-" in the input tag where type is number.
+
+3. check my logic for add expense if it is broken fix it.
+
+4. what should the correct format for storing expenses name ,expense value ,total salary in local storage .
+
+5. how to create a pie chart using Chart.js.
+
+6. how to make the report downloadable in pdf.
+
+7. which colors should i use for different types of the ui alerts.
+
+8. Currency toggle is not working properly, please check the logic and fix it if broken also explain the logic behind it.
