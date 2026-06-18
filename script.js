@@ -121,6 +121,7 @@ function updateChart(savings, totalExpense) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: false,
       plugins: {
         legend: {
           position: "bottom",
@@ -213,17 +214,28 @@ function generatePDF() {
       useCORS: true,
       letterRendering: true,
       logging: false,
+      onclone: (clonedDoc) => {
+        const btn = clonedDoc.querySelector("#generateReportBtn");
+        if (btn) btn.style.display = "none";
+
+        // Fix: Manually copy canvas content to the cloned element
+        const originalCanvases = element.querySelectorAll("canvas");
+        const clonedCanvases = clonedDoc.querySelectorAll("canvas");
+        originalCanvases.forEach((canvas, index) => {
+          const clonedCanvas = clonedCanvases[index];
+          if (clonedCanvas) {
+            const ctx = clonedCanvas.getContext("2d");
+            ctx.drawImage(canvas, 0, 0);
+          }
+        });
+      },
     },
     jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
   };
 
-  const elementClone = element.cloneNode(true);
-  const btnClone = elementClone.querySelector("#generateReportBtn");
-  if (btnClone) btnClone.remove();
-
   html2pdf()
     .set(opt)
-    .from(elementClone)
+    .from(element)
     .save()
     .catch((err) => {
       alert("There was an error generating your PDF.");
@@ -328,7 +340,7 @@ function calculateAndDisplay(save = true) {
         <button
           id="generateReportBtn"
           type="button"
-          class="w-full mt-8 border border-red-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
+          class="w-full mt-8 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
